@@ -32,7 +32,7 @@
 - **Sorumlu:** @bernabyldrm
 - **Sorumluluklar:**
   - Proje koordinasyonu ve GitHub deposu / kök `README.md` kurulumu
-   - Türkiye'deki sel problemi, mevcut sistemler (MGM/AFAD), rakip, pazar ve iş modeli araştırması; problem tanımı, hedef kullanıcılar ve ihtiyaç analizi
+  - Türkiye'deki sel problemi, mevcut sistemler (MGM/AFAD), rakip, pazar ve iş modeli araştırması; problem tanımı, hedef kullanıcılar ve ihtiyaç analizi
   - Coğrafi veri kaynaklarını bulma, indirme ve arazi tablosunu hazırlama (`arazi_tablosu_kaba.csv` → `arazi_tablosu_son.csv`)
   - KVKK ve kişisel verilerin korunmasına ilişkin kısa not (5–6 madde)
   - Başvuru formunun **1, 2, 3, 6 ve 8. bölümleri** ile uzman görüşmesi organizasyonu

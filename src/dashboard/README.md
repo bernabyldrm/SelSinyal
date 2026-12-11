@@ -1,2 +1,2 @@
-# Grafikler ve Görseller
-Analiz ve doğrulama sürecinde üretilen grafikler bu klasörde durur: sinyal zayıflama grafikleri, hesaplanan yağış ile yağmur ölçer karşılaştırmaları, doğrulama metriği görselleri ve sel riski dağılım görselleri.
+# Harita ve Uyarı Paneli
+Pilot bölgedeki yağış ve sel riski seviyelerini harita üzerinde görselleştiren arayüz ve yüksek risk uyarı demosu bu klasörde durur (Streamlit, Folium).

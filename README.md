@@ -30,8 +30,7 @@ Gösterim prototipi için **5 temel çıktı**:
 
 ## Depo Yapısı ve Temel Dokümanlar
 
-Görev dağılımı ve takvim için [PROJE_PLANI_VE_KURALLAR.md](docs/PROJE_PLANI_VE_KURALLAR.md) dosyasına bakın.
-
+- Görev dağılımı ve takvim için [PROJE_PLANI_VE_KURALLAR.md](docs/PROJE_PLANI_VE_KURALLAR.md) dosyasına bakın.
 - **[Ortak Veri Formatları ve Teslim Standartları](docs/technical/VERI_FORMATLARI.md)** — Değişmez 3 CSV şeması ve standart teslim dosya adları
 - **[Sistem Mimarisi](docs/architecture/README.md)** — Girdi–işlem–çıktı akışı ve `draw.io` şeması
 
