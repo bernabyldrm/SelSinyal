@@ -1,19 +1,20 @@
-"""SelSinyal — Hafta 1 Kaba Yağış Tahmin Boru Hattı (OpenMRG Göteborg).
+"""SelSinyal — Hafta 2 Kalibreli Yağış Tahmin Boru Hattı (OpenMRG Göteborg).
 
 Bu betik:
 1. OpenMRG (Göteborg, İsveç) 8 günlük mikrodalga bağlantı (CML) NetCDF verisini okur.
 2. Göteborg belediye yağmur ölçerlerine en yakın 10 yüksek kaliteli CML bağlantısını seçer.
-3. Toplam sinyal zayıflamasını (TL = TSL - RSL) hesaplar, kuru/yağmurlu ayrımı ve
-   dinamik kuru referans (baseline) + ıslak anten düzeltmesi uygular.
+3. Toplam sinyal zayıflamasını (TL = TSL - RSL) hesaplar, geriye dönük (nedensel) kuru/yağmurlu
+   ayrımı, dinamik kuru referans (baseline) ve 28–38 GHz için kalibre edilmiş ıslak anten
+   düzeltmesi (wet_antenna_max_db=3.2 dB, wet_antenna_tau_db=3.0 dB) uygular.
 4. ITU-R P.838-3 güç yasası ile özgül zayıflamadan yağış şiddetini (mm/saat) hesaplar.
-5. docs/technical/VERI_FORMATLARI.md sözleşmesine uygun `data/processed/yagis_cikti_kaba.csv`
-   dosyasını ve örnek bağlantı zayıflama grafiğini (`outputs/figures/ornek_baglanti_zayiflama.png`) üretir.
+5. docs/technical/VERI_FORMATLARI.md sözleşmesine uygun `data/processed/yagis_cikti_son.csv`
+   dosyasını ve 10 istasyon doğrulama grafiğini (`outputs/figures/yagis_dogrulama_karsilastirma.png`)
+   üretir.
 
-Sınırlılık Notu (Hafta 1 Kaba Sürüm):
-- Kuru referans ve kuru/yağmurlu ayrımı çevrimdışı analiz için merkezli (`center=True`) pencereler kullanır;
-  gerçek zamanlı erken uyarı akışında geriye dönük (nedensel) pencereler gerekir (Hafta 2'de değerlendirilecek).
-- Kısa bağlantılarda (L < 1 km) sabit ıslak anten düzeltmesi yetersiz kalarak yağışı fazla tahmin edebilir;
-  Hafta 2 `yagis_cikti_son.csv` sürümünde ıslak anten ve eşik parametreleri kalibre edilecektir.
+Not:
+- Varsayılan mod `causal=True` (geriye dönük / gerçek zamanlı uyumlu) pencereler kullanır;
+  gelecekteki ölçümlerden bilgi sızdırmaz. Çevrimdışı analiz kıyaslaması için `causal=False`
+  seçeneği de desteklenir.
 """
 
 from __future__ import annotations
@@ -40,8 +41,10 @@ from src.rainfall.itu_p838 import specific_attenuation_to_rain_rate
 RAW_DIR = REPO_ROOT / "data" / "raw" / "openmrg"
 CML_FILE = RAW_DIR / "openmrg_cml_8d.nc"
 GAUGE_FILE = RAW_DIR / "openmrg_municp_gauge_8d.nc"
-OUT_CSV = REPO_ROOT / "data" / "processed" / "yagis_cikti_kaba.csv"
+OUT_CSV = REPO_ROOT / "data" / "processed" / "yagis_cikti_son.csv"
+OUT_CSV_KABA = REPO_ROOT / "data" / "processed" / "yagis_cikti_kaba.csv"
 OUT_FIG = REPO_ROOT / "outputs" / "figures" / "ornek_baglanti_zayiflama.png"
+OUT_VALIDATION_FIG = REPO_ROOT / "outputs" / "figures" / "yagis_dogrulama_karsilastirma.png"
 
 # Göteborg belediye yağmur ölçerlerine en yakın 10 yüksek kaliteli CML bağlantısı
 # (cml_id, en yakın yağmur ölçer id, bölge adı)
@@ -85,40 +88,64 @@ def estimate_sublink_rainfall(
     freq_ghz: float,
     polarization: str,
     std_window_min: int = 60,
-    std_threshold_db: float = 0.45,
-    excess_threshold_db: float = 1.2,
-    wet_antenna_max_db: float = 1.5,
+    std_threshold_db: float = 0.50,
+    excess_threshold_db: float = 1.5,
+    wet_antenna_max_db: float = 3.2,
+    wet_antenna_tau_db: float = 3.0,
+    causal: bool = True,
 ) -> pd.DataFrame:
     """Tek bir alt bağlantı için 1 dakikalık TL, kuru referans, yağmurlu maske ve R (mm/saat) hesaplar.
 
-    Eksik (NaN) dakikalar 0.0'a çevrilmeden NaN olarak korunur; böylece çift yönlü ortalama
-    alınırken kopuk bir alt bağlantı diğer alt bağlantının yağış değerini düşürmez.
+    Parametreler:
+    - `causal=True` (varsayılan): Geriye dönük (gerçek zamanlı uyumlu) pencereler kullanır;
+      gelecekteki ölçümlerden bilgi sızdırmaz. Yağmurlu dönemde son bilinen kuru referans ileri taşınır.
+    - `causal=False`: Çevrimdışı analiz için merkezli (`center=True`) pencereler ve zaman enterpolasyonu kullanır.
+    - Eksik (NaN) dakikalar 0.0'a çevrilmeden NaN olarak korunur; böylece çift yönlü ortalama
+      alınırken kopuk bir alt bağlantı diğer alt bağlantının yağış değerini düşürmez.
     """
     valid = (rsl > -90.0) & (tsl > -50.0) & (tsl < 50.0)
     tl_raw = (tsl - rsl).where(valid)
 
-    # 10 saniyelik veriyi 1 dakikalık ortalamaya indirge ve kısa kopuklukları doldur
-    tl = tl_raw.resample("1min").mean().interpolate(limit=5)
+    # 10 saniyelik veriyi 1 dakikalık ortalamaya indirge; nedensel modda yalnızca ileri taşıma (ffill) kullan
+    tl_1min = tl_raw.resample("1min").mean()
+    if causal:
+        tl = tl_1min.ffill(limit=5)
+    else:
+        tl = tl_1min.interpolate(limit=5)
     tl_missing = tl.isna()
 
-    # Çevrimdışı ilk kaba kuru referans: 24 saatlik merkezli 15. yüzdelik (yağışsız taban)
-    coarse_base = tl.rolling(window=24 * 60, min_periods=60, center=True).quantile(0.15)
-    coarse_base = coarse_base.bfill().ffill()
+    if causal:
+        # Gerçek zamanlı uyumlu (nedensel) kaba kuru referans: son 24 saatin 15. yüzdeliği
+        # İlk 59 dakikalık ısınma penceresinde gelecek sızıntısı olmaması için expanding() kullanılır
+        coarse_base = tl.rolling(window=24 * 60, min_periods=60, center=False).quantile(0.15)
+        coarse_base = coarse_base.ffill().fillna(tl.expanding(min_periods=1).quantile(0.15))
 
-    # Kuru / yağmurlu dönem ayrımı: yuvarlanan standart sapma + taban üstü zayıflama
-    rolling_std = tl.rolling(window=std_window_min, min_periods=10, center=True).std()
-    excess = tl - coarse_base
-    is_wet = ((rolling_std > std_threshold_db) | (excess > excess_threshold_db)).fillna(False)
+        # Kuru / yağmurlu ayrımı: geriye dönük yuvarlanan standart sapma + taban üstü zayıflama
+        rolling_std = tl.rolling(window=std_window_min, min_periods=10, center=False).std()
+        excess = tl - coarse_base
+        is_wet = ((rolling_std > std_threshold_db) | (excess > excess_threshold_db)).fillna(False)
 
-    # Dinamik kuru referans: yalnızca kuru dakikalardan elde edilip yağmurlu aralıklara taşınır
-    dry_tl = tl.where(~is_wet)
-    baseline = dry_tl.rolling(window=12 * 60, min_periods=15, center=True).median()
-    baseline = baseline.interpolate(method="time").bfill().ffill()
-    baseline = baseline.fillna(coarse_base)
+        # Dinamik kuru referans: yalnızca kuru dakikalardan geriye dönük medyan, yağmurlu dönemde ileri taşıma
+        dry_tl = tl.where(~is_wet)
+        baseline = dry_tl.rolling(window=12 * 60, min_periods=15, center=False).median().ffill()
+        baseline = baseline.fillna(coarse_base)
+    else:
+        # Çevrimdışı kaba kuru referans: 24 saatlik merkezli 15. yüzdelik
+        coarse_base = tl.rolling(window=24 * 60, min_periods=60, center=True).quantile(0.15)
+        coarse_base = coarse_base.bfill().ffill()
 
-    # Toplam yağmur kaynaklı zayıflama ve yumuşak ıslak anten düzeltmesi (NaN korunur)
+        rolling_std = tl.rolling(window=std_window_min, min_periods=10, center=True).std()
+        excess = tl - coarse_base
+        is_wet = ((rolling_std > std_threshold_db) | (excess > excess_threshold_db)).fillna(False)
+
+        dry_tl = tl.where(~is_wet)
+        baseline = dry_tl.rolling(window=12 * 60, min_periods=15, center=True).median()
+        baseline = baseline.interpolate(method="time").bfill().ffill()
+        baseline = baseline.fillna(coarse_base)
+
+    # Toplam yağmur kaynaklı zayıflama ve 28–38 GHz kalibreli ıslak anten düzeltmesi (NaN korunur)
     raw_atten = (tl - baseline).clip(lower=0.0)
-    wet_antenna = wet_antenna_max_db * (1.0 - np.exp(-raw_atten / 2.0))
+    wet_antenna = wet_antenna_max_db * (1.0 - np.exp(-raw_atten / wet_antenna_tau_db))
     rain_atten = (raw_atten - wet_antenna).clip(lower=0.0)
     rain_atten = rain_atten.where(is_wet, 0.0).mask(tl_missing)
 
@@ -138,7 +165,18 @@ def estimate_sublink_rainfall(
     )
 
 
-def process_link(ds: xr.Dataset, cml_id: int, gauge_id: str, area_name: str) -> LinkResult:
+def process_link(
+    ds: xr.Dataset,
+    cml_id: int,
+    gauge_id: str,
+    area_name: str,
+    *,
+    causal: bool = True,
+    std_threshold_db: float = 0.50,
+    excess_threshold_db: float = 1.5,
+    wet_antenna_max_db: float = 3.2,
+    wet_antenna_tau_db: float = 3.0,
+) -> LinkResult:
     """Çift yönlü (sublink_1 & sublink_2) CML bağlantısını işler ve geçerli alt bağlantıların ortalamasını alır."""
     link = ds.sel(cml_id=cml_id)
     mid_lat = float(0.5 * (link["site_0_lat"].item() + link["site_1_lat"].item()))
@@ -159,7 +197,20 @@ def process_link(ds: xr.Dataset, cml_id: int, gauge_id: str, area_name: str) -> 
 
         tsl = pd.Series(sub["tsl"].values, index=time_index)
         rsl = pd.Series(sub["rsl"].values, index=time_index)
-        sub_dfs.append(estimate_sublink_rainfall(tsl, rsl, length_km, freq_ghz, pol))
+        sub_dfs.append(
+            estimate_sublink_rainfall(
+                tsl,
+                rsl,
+                length_km,
+                freq_ghz,
+                pol,
+                std_threshold_db=std_threshold_db,
+                excess_threshold_db=excess_threshold_db,
+                wet_antenna_max_db=wet_antenna_max_db,
+                wet_antenna_tau_db=wet_antenna_tau_db,
+                causal=causal,
+            )
+        )
 
     # İki alt bağlantının yağış şiddeti ortalaması; tümü NaN ise 0.0'a düşmeden önce korunur
     stacked = np.vstack([d["rain_mm_h"].to_numpy() for d in sub_dfs])
@@ -249,6 +300,132 @@ def plot_sample_link(res: LinkResult, gauge_ds: xr.Dataset, out_path: Path) -> N
     plt.close(fig)
 
 
+def plot_validation_comparison(
+    v2_results: list[LinkResult],
+    v1_results: list[LinkResult],
+    gauge_ds: xr.Dataset,
+    out_path: Path,
+) -> None:
+    """10 Göteborg istasyonu için v1 (kaba) vs v2 (kalibreli nedensel) doğrulama grafiği çizer."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    labels: list[str] = []
+    v1_ratios: list[float] = []
+    v2_ratios: list[float] = []
+    all_cml_v2: list[np.ndarray] = []
+    all_gauge: list[np.ndarray] = []
+
+    for r2, r1 in zip(v2_results, v1_results):
+        g_raw = gauge_ds.sel(id=r2.gauge_id)["rainfall_amount"]
+        g_series = pd.Series(g_raw.values, index=pd.to_datetime(gauge_ds["time"].values))
+        g_15 = (g_series.resample("15min").sum(min_count=1) * 4.0).loc[WINDOW_START:WINDOW_END]
+
+        a1 = pd.concat([r1.df_15min["rain_mm_h"].rename("cml"), g_15.rename("gauge")], axis=1).dropna()
+        a2 = pd.concat([r2.df_15min["rain_mm_h"].rename("cml"), g_15.rename("gauge")], axis=1).dropna()
+
+        g_tot = float(a2["gauge"].sum() * 0.25)
+        v1_ratios.append(float(a1["cml"].sum() * 0.25) / g_tot if g_tot > 0 else np.nan)
+        v2_ratios.append(float(a2["cml"].sum() * 0.25) / g_tot if g_tot > 0 else np.nan)
+        labels.append(f"{r2.station_name} ({r2.length_km:.1f} km)")
+        all_cml_v2.append(a2["cml"].to_numpy())
+        all_gauge.append(a2["gauge"].to_numpy())
+
+    x_all = np.concatenate(all_gauge)
+    y_all = np.concatenate(all_cml_v2)
+    pooled_r = float(np.corrcoef(x_all, y_all)[0, 1])
+    pooled_mae = float(np.mean(np.abs(y_all - x_all)))
+
+    fig = plt.figure(figsize=(13, 8.2))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.05, 1.0], hspace=0.38, wspace=0.25)
+
+    # Panel 1 (Sol Üst): 10 istasyonda v1 vs v2 toplam yağış oranı (CML / Ölçer)
+    ax1 = fig.add_subplot(gs[0, 0])
+    x = np.arange(len(labels))
+    w = 0.38
+    ax1.bar(x - w / 2, v1_ratios, width=w, color="#ff9896", edgecolor="#d62728", label="v1 Kaba (WA=1.5 dB, merkezli)")
+    ax1.bar(x + w / 2, v2_ratios, width=w, color="#2ca02c", alpha=0.85, label="v2 Son (WA=3.2 dB, nedensel)")
+    ax1.axhline(1.0, color="#333333", ls="--", lw=1.2, label="İdeal Oran (1.0x)")
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(labels, fontsize=7.2, rotation=38, ha="right")
+    ax1.set_ylim(0, max(v1_ratios) * 1.18)
+    ax1.set_ylabel("Toplam Yağış Oranı (CML / Ölçer)")
+    ax1.set_title("A) Kısa Link Kalibrasyonu: Toplam Yağış Oranı (48 saat)")
+    ax1.legend(loc="upper right", fontsize=8)
+    ax1.grid(True, axis="y", alpha=0.3)
+
+    # Panel 2 (Sağ Üst): 10 istasyon birleşik 15 dk saçılım grafiği (v2 vs Ölçer)
+    ax2 = fig.add_subplot(gs[0, 1])
+    ax2.scatter(x_all, y_all, s=14, alpha=0.45, color="#1f77b4", edgecolors="none")
+    lim = max(float(np.max(x_all)), float(np.max(y_all))) * 1.05
+    ax2.plot([0, lim], [0, lim], color="#d62728", ls="--", lw=1.2, label="y = x (İdeal)")
+    ax2.set_xlim(0, lim)
+    ax2.set_ylim(0, lim)
+    ax2.set_xlabel("Belediye Yağmur Ölçeri (mm/saat, 15 dk)")
+    ax2.set_ylabel("CML v2 Nedensel Tahmin (mm/saat, 15 dk)")
+    ax2.set_title("B) 10 İstasyon Birleşik Doğrulama (N=1920, 15 dk)")
+    ax2.text(
+        0.04,
+        0.92,
+        f"Birleşik r = {pooled_r:.2f}\nBirleşik MAE = {pooled_mae:.2f} mm/saat",
+        transform=ax2.transAxes,
+        va="top",
+        fontsize=9,
+        bbox={"boxstyle": "round,pad=0.35", "facecolor": "white", "edgecolor": "#cccccc", "alpha": 0.9},
+    )
+    ax2.legend(loc="lower right", fontsize=8)
+    ax2.grid(True, alpha=0.3)
+
+    # Panel 3 (Alt tam genişlik): Örnek kısa link (CML_10099, L=0.42 km) v1 vs v2 vs Ölçer zaman serisi
+    ax3 = fig.add_subplot(gs[1, :])
+    idx_short = next(i for i, r in enumerate(v2_results) if r.cml_id == 10099)
+    r2_short = v2_results[idx_short]
+    r1_short = v1_results[idx_short]
+    plot_start = "2015-07-25T10:00:00"
+    plot_end = "2015-07-26T16:00:00"
+
+    g_raw = gauge_ds.sel(id=r2_short.gauge_id)["rainfall_amount"]
+    g_series = pd.Series(g_raw.values, index=pd.to_datetime(gauge_ds["time"].values))
+    g_15 = (g_series.resample("15min").sum(min_count=1) * 4.0).loc[plot_start:plot_end]
+    s1 = r1_short.df_15min["rain_mm_h"].loc[plot_start:plot_end]
+    s2 = r2_short.df_15min["rain_mm_h"].loc[plot_start:plot_end]
+
+    ax3.plot(
+        s1.index,
+        s1.values,
+        color="#ff7f0e",
+        lw=1.2,
+        ls=":",
+        alpha=0.85,
+        label=f"v1 Kaba (merkezli, {v1_ratios[idx_short]:.2f}x)",
+    )
+    ax3.plot(
+        s2.index,
+        s2.values,
+        color="#2ca02c",
+        lw=1.7,
+        label=f"v2 Son (nedensel, {v2_ratios[idx_short]:.2f}x)",
+    )
+    ax3.plot(g_15.index, g_15.values, color="#d62728", lw=1.4, ls="--", label="Ölçer: Torp (Torpagatan)")
+    ax3.set_ylabel("Yağış Şiddeti (mm/saat)")
+    ax3.set_xlabel("Zaman (UTC, 2015)")
+    ax3.set_title(
+        f"C) Kısa Bağlantı Düzeltme Etkisi — {r2_short.station_name} "
+        f"({r2_short.area_name} | L={r2_short.length_km:.2f} km, f={r2_short.freq_ghz:.1f} GHz)"
+    )
+    ax3.legend(loc="upper right", fontsize=8.5)
+    ax3.grid(True, alpha=0.3)
+    ax3.xaxis.set_major_formatter(mdates.DateFormatter("%d.%m %H:%M"))
+
+    fig.suptitle(
+        "SelSinyal — Hafta 2 Yağış Modülü Doğrulama ve Kısa Bağlantı Kalibrasyonu (OpenMRG Göteborg)",
+        fontsize=12,
+        fontweight="bold",
+        y=0.98,
+    )
+    fig.savefig(out_path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+
+
 def run_pipeline() -> None:
     for required_file in (CML_FILE, GAUGE_FILE):
         if not required_file.exists():
@@ -259,33 +436,60 @@ def run_pipeline() -> None:
     ds = xr.open_dataset(CML_FILE)
     gauge_ds = xr.open_dataset(GAUGE_FILE)
 
-    results: list[LinkResult] = []
+    results_v2: list[LinkResult] = []
+    results_v1: list[LinkResult] = []
     rows: list[pd.DataFrame] = []
 
-    print("=== SelSinyal Yağış Modülü (Hafta 1 — Kaba Sürüm) ===")
-    print(f"Veri: OpenMRG (Göteborg, İsveç) | Çıktı penceresi: {WINDOW_START}Z .. {WINDOW_END}Z\n")
+    print("=== SelSinyal Yağış Modülü (Hafta 2 — Kalibreli Nedensel Sürüm) ===")
+    print(f"Veri: OpenMRG (Göteborg, İsveç) | Çıktı penceresi: {WINDOW_START}Z .. {WINDOW_END}Z")
+    print("Parametreler: causal=True, wet_antenna_max_db=3.2 dB, wet_antenna_tau_db=3.0 dB, std_thr=0.50 dB, exc_thr=1.5 dB\n")
 
     corrs: list[float] = []
     maes: list[float] = []
+    rmses: list[float] = []
+    cml_tots: list[float] = []
+    gauge_tots: list[float] = []
 
     for cml_id, gauge_id, area_name in SELECTED_LINKS:
-        res = process_link(ds, cml_id, gauge_id, area_name)
-        results.append(res)
+        res = process_link(ds, cml_id, gauge_id, area_name, causal=True)
+        results_v2.append(res)
 
-        # Erken kontrol: 15 dakikalık yağmur ölçer ile korelasyon ve MAE
+        # Kıyaslama grafiği için Hafta 1 (v1) kaba parametreleriyle de hesapla
+        res_v1 = process_link(
+            ds,
+            cml_id,
+            gauge_id,
+            area_name,
+            causal=False,
+            std_threshold_db=0.45,
+            excess_threshold_db=1.2,
+            wet_antenna_max_db=1.5,
+            wet_antenna_tau_db=2.0,
+        )
+        results_v1.append(res_v1)
+
+        # Doğrulama: 15 dakikalık yağmur ölçer ile korelasyon, MAE, RMSE ve toplam yağış oranı
         g_raw = gauge_ds.sel(id=gauge_id)["rainfall_amount"]
         g_series = pd.Series(g_raw.values, index=pd.to_datetime(gauge_ds["time"].values))
         g_15 = (g_series.resample("15min").sum(min_count=1) * 4.0).loc[WINDOW_START:WINDOW_END]
         aligned = pd.concat([res.df_15min["rain_mm_h"].rename("cml"), g_15.rename("gauge")], axis=1).dropna()
         r_val = float(aligned["cml"].corr(aligned["gauge"]))
         mae_val = float((aligned["cml"] - aligned["gauge"]).abs().mean())
+        rmse_val = float(np.sqrt(((aligned["cml"] - aligned["gauge"]) ** 2).mean()))
+        cml_tot = float(aligned["cml"].sum() * 0.25)
+        g_tot = float(aligned["gauge"].sum() * 0.25)
+        ratio = cml_tot / g_tot if g_tot > 0 else float("nan")
+
         corrs.append(r_val)
         maes.append(mae_val)
+        rmses.append(rmse_val)
+        cml_tots.append(cml_tot)
+        gauge_tots.append(g_tot)
 
         print(
-            f"{res.station_name} | {area_name:16s} | ({res.lat:.5f}, {res.lon:.5f}) | "
-            f"L={res.length_km:.2f} km | maks={res.df_15min['rain_mm_h'].max():5.2f} mm/s | "
-            f"r={r_val:.2f}, MAE={mae_val:.2f} mm/s"
+            f"{res.station_name} | {area_name:16s} | L={res.length_km:.2f} km | "
+            f"CML={cml_tot:5.1f} mm vs G={g_tot:4.1f} mm ({ratio:.2f}x) | "
+            f"r={r_val:.2f}, MAE={mae_val:.2f}, RMSE={rmse_val:.2f}"
         )
 
         frame = pd.DataFrame(
@@ -305,16 +509,18 @@ def run_pipeline() -> None:
     OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
     out_df.to_csv(OUT_CSV, index=False, encoding="utf-8")
 
-    # Örnek bağlantı grafiği: en uzun ve net sinyal veren CML_10064 (Järnbrottsmotet, L=3.90 km)
-    plot_sample_link(results[0], gauge_ds, OUT_FIG)
+    # 10 istasyon doğrulama ve v1 vs v2 karşılaştırma grafiği
+    plot_validation_comparison(results_v2, results_v1, gauge_ds, OUT_VALIDATION_FIG)
 
-    print("\n--- Özet ---")
-    print(f"CSV kaydedildi  : {OUT_CSV} ({len(out_df)} satır, {out_df['istasyon_adi'].nunique()} istasyon)")
-    print(f"Kuru / Yağmurlu : {(out_df['yagis_mm_saat'] == 0).sum()} kuru / {(out_df['yagis_mm_saat'] > 0).sum()} yağmurlu")
-    print(f"Ortalama r / MAE: r={np.mean(corrs):.2f}, MAE={np.mean(maes):.2f} mm/saat")
-    print(f"Grafik kaydedildi: {OUT_FIG}")
+    tot_ratio = sum(cml_tots) / sum(gauge_tots)
+    print("\n--- Özet (Hafta 2 Son Sürüm) ---")
+    print(f"CSV kaydedildi   : {OUT_CSV} ({len(out_df)} satır, {out_df['istasyon_adi'].nunique()} istasyon)")
+    print(f"Kuru / Yağmurlu  : {(out_df['yagis_mm_saat'] == 0).sum()} kuru / {(out_df['yagis_mm_saat'] > 0).sum()} yağmurlu")
+    print(f"Ortalama r / MAE : r={np.mean(corrs):.3f}, MAE={np.mean(maes):.3f} mm/saat, RMSE={np.mean(rmses):.3f} mm/saat")
+    print(f"Toplam Yağış Oran: {tot_ratio:.2f}x (CML={sum(cml_tots):.1f} mm vs Ölçer={sum(gauge_tots):.1f} mm)")
+    print(f"Grafik kaydedildi: {OUT_VALIDATION_FIG}")
     print(
-        f"Pilot bölge bbox: Enlem [{out_df['enlem'].min():.5f}, {out_df['enlem'].max():.5f}], "
+        f"Pilot bölge bbox : Enlem [{out_df['enlem'].min():.5f}, {out_df['enlem'].max():.5f}], "
         f"Boylam [{out_df['boylam'].min():.5f}, {out_df['boylam'].max():.5f}] (Göteborg, İsveç)"
     )
 
