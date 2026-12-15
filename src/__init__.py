@@ -1,0 +1,1 @@
+"""SelSinyal gösterim prototipi."""
