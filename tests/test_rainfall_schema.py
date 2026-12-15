@@ -18,7 +18,8 @@ if str(REPO_ROOT) not in sys.path:
 from src.rainfall.itu_p838 import k_alpha_coefficients, specific_attenuation_to_rain_rate
 from src.rainfall.pipeline import estimate_sublink_rainfall
 
-CSV_PATH = REPO_ROOT / "data" / "processed" / "yagis_cikti_kaba.csv"
+CSV_KABA_PATH = REPO_ROOT / "data" / "processed" / "yagis_cikti_kaba.csv"
+CSV_SON_PATH = REPO_ROOT / "data" / "processed" / "yagis_cikti_son.csv"
 EXPECTED_COLUMNS = ["istasyon_adi", "enlem", "boylam", "zaman", "yagis_mm_saat"]
 ISO_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 
@@ -91,18 +92,41 @@ class TestEstimateSublinkRainfall(unittest.TestCase):
         # Uzun kopma aralığı sessizce 0.0 yapılmamalı, NaN kalmalı
         self.assertTrue(res["rain_mm_h"].iloc[15 * 60 + 10 : 15 * 60 + 15].isna().all())
 
+    def test_causal_mode_has_no_future_leakage(self) -> None:
+        """Nedensel (causal=True) modda t >= T sonrası sinyal değişikliği t < T tahminini etkilememeli."""
+        idx = pd.date_range("2025-01-01T00:00:00", periods=30 * 60, freq="1min")
+        tsl = pd.Series(0.0, index=idx)
+        rsl_a = pd.Series(-60.0, index=idx)
+        # 18. saatte kısa yağış olayı + tam sınırda 2 dakikalık kopukluk
+        rsl_a.iloc[18 * 60 : 19 * 60] = -68.0
+        rsl_a.iloc[24 * 60 - 2 : 24 * 60] = -99.0
 
-class TestYagisCiktiKabaSchema(unittest.TestCase):
-    """docs/technical/VERI_FORMATLARI.md sözleşmesine göre CSV doğrulaması."""
+        rsl_b = rsl_a.copy()
+        # 24. saatten sonra büyük bir fırtına ekle (gelecekteki olay)
+        rsl_b.iloc[24 * 60 : 27 * 60] = -82.0
 
-    def test_csv_exists_and_matches_contract(self) -> None:
-        self.assertTrue(CSV_PATH.exists(), f"Beklenen dosya bulunamadı: {CSV_PATH}")
+        res_a = estimate_sublink_rainfall(tsl, rsl_a, length_km=1.5, freq_ghz=32.0, polarization="V", causal=True)
+        res_b = estimate_sublink_rainfall(tsl, rsl_b, length_km=1.5, freq_ghz=32.0, polarization="V", causal=True)
+
+        # İlk 24 saat (kopukluk sınırları ve erken ısınma dönemi dahil) birebir eşit olmalı
+        np.testing.assert_allclose(
+            res_a["rain_mm_h"].iloc[: 24 * 60].to_numpy(),
+            res_b["rain_mm_h"].iloc[: 24 * 60].to_numpy(),
+            equal_nan=True,
+        )
+
+
+class TestYagisCiktiSchema(unittest.TestCase):
+    """docs/technical/VERI_FORMATLARI.md sözleşmesine göre CSV doğrulaması (kaba ve son)."""
+
+    def _assert_valid_csv(self, csv_path: Path) -> pd.DataFrame:
+        self.assertTrue(csv_path.exists(), f"Beklenen dosya bulunamadı: {csv_path}")
 
         # UTF-8 ve virgül ayırıcı kontrolü
-        raw_header = CSV_PATH.read_text(encoding="utf-8").splitlines()[0]
+        raw_header = csv_path.read_text(encoding="utf-8").splitlines()[0]
         self.assertEqual(raw_header, ",".join(EXPECTED_COLUMNS))
 
-        df = pd.read_csv(CSV_PATH, encoding="utf-8")
+        df = pd.read_csv(csv_path, encoding="utf-8")
         self.assertEqual(list(df.columns), EXPECTED_COLUMNS)
         self.assertGreater(len(df), 0, "CSV boş olmamalı")
         self.assertFalse(df.isna().any().any(), "CSV içinde eksik (NaN) değer bulunmamalı")
@@ -134,6 +158,18 @@ class TestYagisCiktiKabaSchema(unittest.TestCase):
         self.assertTrue((df["yagis_mm_saat"] >= 0.0).all())
         self.assertTrue((df["yagis_mm_saat"] == 0.0).any(), "Kuru dönem (0.0) kayıtları bulunmalı")
         self.assertTrue((df["yagis_mm_saat"] > 0.0).any(), "Yağmurlu (> 0.0) kayıtlar bulunmalı")
+        return df
+
+    def test_yagis_cikti_kaba_matches_contract(self) -> None:
+        self._assert_valid_csv(CSV_KABA_PATH)
+
+    def test_yagis_cikti_son_matches_contract(self) -> None:
+        df_son = self._assert_valid_csv(CSV_SON_PATH)
+        self.assertEqual(df_son["istasyon_adi"].nunique(), 10)
+        self.assertEqual(len(df_son), 1920)
+        # Kalibreli sürüm, kaba sürüme göre toplam aşırı tahmini belirgin biçimde azaltmış olmalı
+        df_kaba = pd.read_csv(CSV_KABA_PATH, encoding="utf-8")
+        self.assertLess(df_son["yagis_mm_saat"].mean(), df_kaba["yagis_mm_saat"].mean() * 0.7)
 
 
 if __name__ == "__main__":
