@@ -33,20 +33,22 @@ Tüm CSV dosyaları aşağıdaki teknik kurallara uymalıdır:
 > **Mikrodalga Bağlantı (CML) Geometrisi Notu:** OpenMRG gibi mikrodalga veri setleri iki uçlu hat (`lat_1, lon_1` – `lat_2, lon_2`) olarak gelir. `enlem` ve `boylam` sütunlarına bağlantının orta noktası yazılmalı; `istasyon_adi` ile `arazi_tablosu` içindeki `nokta_adi` eşleşmesinin ID üzerinden mi yoksa en yakın koordinat üzerinden mi yapılacağı 2. ve 3. Kişi arasında sabitlenmelidir.
 
 ### 3.2. Arazi Tablosu (`arazi_tablosu_kaba.csv`, `arazi_tablosu_son.csv`)
-- **Üreten:** 1. Kişi (`data/raw/` kaynaklarından)
+- **Üreten:** 1. Kişi (`data/raw/terrain/` kaynaklarından)
 - **Hedef klasör:** `data/processed/`
-- **Önerilen açık kaynaklar:** Copernicus DEM / OpenTopography (yükseklik & eğim), SoilGrids (toprak), ESA WorldCover (arazi örtüsü), QGIS ile hizalama.
+- **Kullanılan açık kaynaklar:** Copernicus EU-DEM 25m (yükseklik & eğim), ISRIC SoilGrids v2.0 (toprak), Sentinel-2 10m Land Cover (arazi örtüsü). Kaynak ve lisans kaydı: [data/raw/terrain/KAYNAK.md](../../data/raw/terrain/KAYNAK.md).
 - **Zorunlu sütunlar:**
 
 | Sütun | Tip | Açıklama / Örnek |
 | --- | --- | --- |
-| `nokta_adi` | string | Pilot bölgedeki analiz noktası kimliği (örn. `NOKTA_01`) |
-| `enlem` | float | WGS 84 enlem |
-| `boylam` | float | WGS 84 boylam |
+| `nokta_adi` | string | Yağış çıktısındaki `istasyon_adi` ile birebir eşleşen kimlik (örn. `CML_10010`) |
+| `enlem` | float | WGS 84 enlem (yağış çıktısıyla aynı orta nokta) |
+| `boylam` | float | WGS 84 boylam (yağış çıktısıyla aynı orta nokta) |
 | `yukseklik_m` | float | Deniz seviyesinden yükseklik, metre (örn. `42.5`) |
 | `egim_yuzde` | float | Yüzde eğim (örn. `12.3`) |
-| `toprak_turu` | string | Toprak sınıfı / geçirgenlik kategorisi (örn. `kil`, `kumlu_tin`) |
-| `arazi_ortusu` | string | Arazi örtüsü sınıfı (örn. `kentsel`, `orman`, `tarim`) |
+| `toprak_turu` | enum | Sabit Türkçe sınıf: `kil`, `killi_tin`, `tin`, `siltli_tin`, `kumlu_tin`, `kum` |
+| `arazi_ortusu` | enum | Sabit Türkçe sınıf: `kentsel`, `orman`, `tarim`, `otlak`, `su`, `ciplak_arazi` |
+
+> **Entegrasyon Sabitleme Notu (15 Aralık):** Yağış tablosu (`istasyon_adi`) ile arazi tablosu (`nokta_adi`) birebir aynı `CML_*` kimlikleri ve aynı `WGS 84` koordinatları üzerinden doğrudan ID eşleştirmesiyle birleştirilir. `toprak_turu` ve `arazi_ortusu` sütunlarında kod uyumluluğu için yalnızca yukarıdaki küçük harfli, Türkçe karaktersiz sabit kategoriler kullanılır.
 
 ### 3.3. Sel Riski Çıktısı (`risk_cikti_sahte.csv`, `risk_cikti_son.csv`)
 - **Üreten:** 3. Kişi (`src/flood_risk/` ve `src/integration/`)

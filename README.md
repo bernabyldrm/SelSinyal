@@ -6,6 +6,31 @@ SelSinyal, hücresel baz istasyonları arasındaki mikrodalga sinyal zayıflamas
 
 ---
 
+## Yerel prototipi çalıştırma
+
+Depo kökünde Python 3.13 ile kurulum ve test
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests
+python -m streamlit run app.py
+```
+
+- **Göteborg · Risk ve yağış** son yağış v2 ve 10 noktalı arazi tablosuyla açılır. 26 Temmuz 2015 03.15 UTC’deki en yüksek yağış tahmini seçilidir. Gösterim puanı saha verisiyle kalibre edilmedi.
+- **Göteborg · Kaba yağış** karşılaştırma için yalnızca ilk yağış tahminlerini gösterir.
+- **Örnek simülasyon** beş temsili İstanbul noktası içerir.
+- **CSV yükle** aynı kimlik ve koordinatları taşıyan iki tablo bekler.
+
+Göteborg çıktısını ve analiz paketini aşağıdaki komutla yeniden üretebilirsin. Harita altlığı için internet gerekir. Risk hesabı ekip CSV’lerinden çalışır.
+
+```bash
+python -m src.integration.pipeline --goteborg --bundle outputs/analyses/goteborg_analiz.zip
+```
+
+Komutu seçenek vermeden çalıştırırsan yalnızca örnek simülasyon CSV’si üretilir. Paket orijinal girdileri içerir. [Entegrasyon raporu](docs/technical/SEL_RISKI_VE_SISTEM.md) · [3. kişi yol haritası](docs/ROADMAP_3_KISI.md) · [Puanlama yöntemi](docs/technical/DEMO_YONTEMI.md)
+
 ## Proje Hedefleri ve Kapsamı
 
 Gösterim prototipi için **5 temel çıktı**:
@@ -19,11 +44,11 @@ Gösterim prototipi için **5 temel çıktı**:
 
 ---
 
-## Planlanan Teknoloji Yığını ve Açık Veri Kaynakları
+## Göteborg prototipinin veri kaynakları ve yazılımı
 
-- **Dil & Veri İşleme:** Python (`pandas`, `numpy`, `pycomlink`)
-- **Açık Mikrodalga & Yağış Verisi:** OpenMRG (İsveç) / Hollanda açık CML veri setleri
-- **Coğrafi Veriler:** Copernicus DEM / OpenTopography (yükseklik & eğim), SoilGrids (toprak), ESA WorldCover (arazi örtüsü), QGIS (`WGS 84 / EPSG:4326`)
+- **Dil & Veri İşleme:** Python (`pandas`, `numpy`, `xarray`)
+- **Açık Mikrodalga & Yağış Verisi:** OpenMRG (Göteborg, İsveç)
+- **Coğrafi Veriler:** Copernicus EU-DEM (yükseklik ve eğim), SoilGrids (toprak), Sentinel-2 (arazi örtüsü) (`WGS 84 / EPSG:4326`)
 - **Harita ve Arayüz:** Streamlit + Folium
 
 ---

@@ -1,0 +1,6 @@
+nokta_adi,enlem,boylam,yukseklik_m,egim_yuzde,toprak_turu,arazi_ortusu
+DEMO_01,40.980,29.020,8,1,kil,kentsel
+DEMO_02,40.990,29.040,35,5,tin,tarim
+DEMO_03,41.000,29.060,100,15,kumlu_tin,orman
+DEMO_04,41.010,29.080,55,8,kil,otlak
+DEMO_05,41.020,29.100,140,25,kum,orman

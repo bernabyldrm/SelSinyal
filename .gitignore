@@ -27,3 +27,7 @@ node_modules/
 # Large raw datasets (downloaded via script)
 data/raw/**/*.nc
 data/raw/*.nc
+
+# Local archive and generated analysis packages
+/SelSinyal-main/
+/outputs/analyses/*.zip
