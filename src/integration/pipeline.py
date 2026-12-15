@@ -138,11 +138,14 @@ def risk_csv(records: list[dict]) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="SelSinyal deneysel risk demosu; doğrulanmış tahmin değildir.")
     parser.add_argument("--goteborg", action="store_true", help="Son Göteborg tablolarını 48 saatlik pilot takvimiyle işle.")
+    parser.add_argument("--compare-hour", action="store_true", help="Analiz paketinde 15 dakikalık seri için birikim deneyini de üret.")
     parser.add_argument("--rain", type=Path)
     parser.add_argument("--land", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--bundle", type=Path, help="İsteğe bağlı, girdileri ve kaynak kodunu içeren analiz ZIP dosyası.")
     args = parser.parse_args()
+    if args.compare_hour and not (args.bundle and args.rain and args.land):
+        parser.error("--compare-hour için --rain, --land ve --bundle gereklidir. Göteborg paketinde karşılaştırma otomatiktir.")
     if args.goteborg and (args.rain or args.land):
         parser.error("--goteborg kendi girdi dosyalarını kullanır.")
     if args.goteborg:
@@ -172,7 +175,7 @@ def main() -> None:
         source = "simulation" if is_sample else "uploaded_unverified"
         if (args.rain.resolve(), args.land.resolve()) == (PILOT_RAIN.resolve(), PILOT_LAND.resolve()):
             source = "goteborg"
-        analysis = build_analysis(rain_bytes, land_bytes, source)
+        analysis = build_analysis(rain_bytes, land_bytes, source, compare_hour=args.compare_hour)
         result = analysis.records
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_bytes(analysis.files["risk_cikti.csv"])

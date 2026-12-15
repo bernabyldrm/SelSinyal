@@ -1,0 +1,219 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram id="s20" name="Göteborg">
+    <mxGraphModel page="1" pageScale="1" pageWidth="1500" pageHeight="900" grid="1" gridSize="10" background="#F6F9FA">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hdr" parent="1" vertex="1" value="" style="rounded=0;arcSize=10;absoluteArcSize=1;fillColor=#123449;strokeColor=none;strokeWidth=1;">
+          <mxGeometry x="0" y="0" width="1500" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="head" parent="1" vertex="1" value="SelSinyal   /   Sistem mimarisi" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=38;fontStyle=1;fontColor=#FFFFFF;connectable=0;">
+          <mxGeometry x="46" y="17" width="1150" height="57" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" vertex="1" value="Göteborg    •    25–26 Temmuz 2015    /    10 bağlantı    /    192 zaman aralığı    /    1.920 kayıt" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#BCE2E2;connectable=0;">
+          <mxGeometry x="47" y="73" width="1100" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="ver" parent="1" vertex="1" value="PROTOTİP    /    01" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#8FE2D4;connectable=0;">
+          <mxGeometry x="1240" y="40" width="220" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="step0" parent="1" vertex="1" value="01    VERİ KAYNAKLARI" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#046E70;connectable=0;">
+          <mxGeometry x="45" y="153" width="306" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="step1" parent="1" vertex="1" value="02    EKİP TABLOLARI" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#046E70;connectable=0;">
+          <mxGeometry x="415" y="153" width="306" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="step2" parent="1" vertex="1" value="03    EŞLEŞTİRME" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#046E70;connectable=0;">
+          <mxGeometry x="785" y="153" width="306" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="step3" parent="1" vertex="1" value="04    SONUÇLAR" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#046E70;connectable=0;">
+          <mxGeometry x="1155" y="153" width="306" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="signal" parent="1" vertex="1" value="" style="rounded=1;arcSize=10;absoluteArcSize=1;fillColor=#FFFFFF;strokeColor=#BED5DB;strokeWidth=1;">
+          <mxGeometry x="45" y="215" width="300" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="signala" parent="signal" vertex="1" value="OPENMRG" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#046E70;connectable=0;">
+          <mxGeometry x="20" y="16" width="266" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="signalb" parent="signal" vertex="1" value="Mikrodalga hatları" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=23;fontStyle=1;fontColor=#123449;connectable=0;">
+          <mxGeometry x="20" y="46" width="267" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="signall0" parent="signal" vertex="1" value="Gönderilen ve alınan sinyal" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="96" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="signall1" parent="signal" vertex="1" value="Hat uzunluğu ve frekans" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="125" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="signall2" parent="signal" vertex="1" value="Yağmur ölçerle karşılaştırma" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="154" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="land" parent="1" vertex="1" value="" style="rounded=1;arcSize=10;absoluteArcSize=1;fillColor=#FFFFFF;strokeColor=#BED5DB;strokeWidth=1;">
+          <mxGeometry x="45" y="485" width="300" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="landa" parent="land" vertex="1" value="EU-DEM  /  SOILGRIDS  /  S2" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#046E70;connectable=0;">
+          <mxGeometry x="20" y="16" width="266" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="landb" parent="land" vertex="1" value="Arazi özellikleri" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=23;fontStyle=1;fontColor=#123449;connectable=0;">
+          <mxGeometry x="20" y="46" width="267" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="landl0" parent="land" vertex="1" value="Yükseklik ve eğim" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="96" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="landl1" parent="land" vertex="1" value="Toprak türü ve arazi örtüsü" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="125" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="landl2" parent="land" vertex="1" value="Hat orta noktası • WGS 84" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="154" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="rain" parent="1" vertex="1" value="" style="rounded=1;arcSize=10;absoluteArcSize=1;fillColor=#EBF4FC;strokeColor=#BED5DB;strokeWidth=1;">
+          <mxGeometry x="415" y="215" width="300" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="raina" parent="rain" vertex="1" value="SİNYAL ANALİZİ    /    V2" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#285F96;connectable=0;">
+          <mxGeometry x="20" y="16" width="266" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="rainb" parent="rain" vertex="1" value="Yağış tahmini" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=23;fontStyle=1;fontColor=#123449;connectable=0;">
+          <mxGeometry x="20" y="46" width="267" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="rainl0" parent="rain" vertex="1" value="15 dk ortalaması • mm/saat" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="96" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="rainl1" parent="rain" vertex="1" value="Kimlik, zaman ve koordinat" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="125" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="rainl2" parent="rain" vertex="1" value="yagis_cikti_son.csv" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="154" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="terrain" parent="1" vertex="1" value="" style="rounded=1;arcSize=10;absoluteArcSize=1;fillColor=#EBF4FC;strokeColor=#BED5DB;strokeWidth=1;">
+          <mxGeometry x="415" y="485" width="300" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="terraina" parent="terrain" vertex="1" value="ARAZİ TABLOSU" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#285F96;connectable=0;">
+          <mxGeometry x="20" y="16" width="266" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="terrainb" parent="terrain" vertex="1" value="10 coğrafi kayıt" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=23;fontStyle=1;fontColor=#123449;connectable=0;">
+          <mxGeometry x="20" y="46" width="267" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="terrainl0" parent="terrain" vertex="1" value="Her kimliğe tek bir satır" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="96" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="terrainl1" parent="terrain" vertex="1" value="8 noktada komşu toprak verisi" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="125" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="terrainl2" parent="terrain" vertex="1" value="arazi_tablosu_son.csv" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="154" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="check" parent="1" vertex="1" value="" style="rounded=1;arcSize=10;absoluteArcSize=1;fillColor=#DFF4F0;strokeColor=#BED5DB;strokeWidth=1;">
+          <mxGeometry x="785" y="215" width="300" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="checka" parent="check" vertex="1" value="PYTHON    /    INTEGRATION" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#046E70;connectable=0;">
+          <mxGeometry x="20" y="16" width="266" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="checkb" parent="check" vertex="1" value="Girdi kontrolü" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=23;fontStyle=1;fontColor=#123449;connectable=0;">
+          <mxGeometry x="20" y="46" width="267" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="checkl0" parent="check" vertex="1" value="Kimlik ve koordinat eşitliği" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="96" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="checkl1" parent="check" vertex="1" value="UTC zaman dizisi ve tekrarlar" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="125" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="checkl2" parent="check" vertex="1" value="Eksik pilot verisinde durur" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="154" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="model" parent="1" vertex="1" value="" style="rounded=1;arcSize=10;absoluteArcSize=1;fillColor=#DFF4F0;strokeColor=#BED5DB;strokeWidth=1;">
+          <mxGeometry x="785" y="485" width="300" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="modela" parent="model" vertex="1" value="PYTHON    /    FLOOD_RISK" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#046E70;connectable=0;">
+          <mxGeometry x="20" y="16" width="266" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="modelb" parent="model" vertex="1" value="Deneysel puan" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=23;fontStyle=1;fontColor=#123449;connectable=0;">
+          <mxGeometry x="20" y="46" width="267" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="modell0" parent="model" vertex="1" value="v1.1 • Yağış ve 4 arazi etkisi" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="96" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="modell1" parent="model" vertex="1" value="Orta ≥ 35    /    Yüksek ≥ 65" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="125" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="modell2" parent="model" vertex="1" value="v2 • Ayrı birikim deneyi" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="154" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="map" parent="1" vertex="1" value="" style="rounded=1;arcSize=10;absoluteArcSize=1;fillColor=#FFF4E1;strokeColor=#BED5DB;strokeWidth=1;">
+          <mxGeometry x="1155" y="215" width="300" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="mapa" parent="map" vertex="1" value="STREAMLIT    /    FOLIUM" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#905015;connectable=0;">
+          <mxGeometry x="20" y="16" width="266" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="mapb" parent="map" vertex="1" value="Harita ve uyarı" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=23;fontStyle=1;fontColor=#123449;connectable=0;">
+          <mxGeometry x="20" y="46" width="267" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="mapl0" parent="map" vertex="1" value="v1.1 renkleri ve konum" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="96" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="mapl1" parent="map" vertex="1" value="Yüksek sınıfta örnek uyarı" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="125" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="mapl2" parent="map" vertex="1" value="v2 yalnızca karşılaştırma" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="154" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="files" parent="1" vertex="1" value="" style="rounded=1;arcSize=10;absoluteArcSize=1;fillColor=#FFFFFF;strokeColor=#BED5DB;strokeWidth=1;">
+          <mxGeometry x="1155" y="485" width="300" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="filesa" parent="files" vertex="1" value="İNDİRME" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#046E70;connectable=0;">
+          <mxGeometry x="20" y="16" width="266" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="filesb" parent="files" vertex="1" value="CSV ve analiz paketi" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=23;fontStyle=1;fontColor=#123449;connectable=0;">
+          <mxGeometry x="20" y="46" width="267" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="filesl0" parent="files" vertex="1" value="risk_cikti_son.csv • v1.1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="96" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="filesl1" parent="files" vertex="1" value="ZIP • İki yöntem, girdiler," style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="125" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="filesl2" parent="files" vertex="1" value="kod ve SHA-256 özetleri" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#40596B;connectable=0;">
+          <mxGeometry x="20" y="154" width="265" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" parent="1" source="signal" target="rain" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#337D87;strokeWidth=3;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" parent="1" source="land" target="terrain" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#337D87;strokeWidth=3;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" parent="1" source="rain" target="check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#337D87;strokeWidth=3;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" parent="1" source="terrain" target="check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#337D87;strokeWidth=3;exitX=1;exitY=0.5;entryX=0;entryY=0.8;exitPerimeter=0;entryPerimeter=0;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="750" y="590" />
+              <mxPoint x="750" y="383" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a5" parent="1" source="check" target="model" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#337D87;strokeWidth=3;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a6" parent="1" source="model" target="map" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#337D87;strokeWidth=3;exitX=1;exitY=0.2;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1120" y="527" />
+              <mxPoint x="1120" y="320" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a7" parent="1" source="model" target="files" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#337D87;strokeWidth=3;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="foot" parent="1" vertex="1" value="" style="rounded=1;arcSize=10;absoluteArcSize=1;fillColor=#123449;strokeColor=none;strokeWidth=1;">
+          <mxGeometry x="45" y="742" width="1410" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="sample" parent="foot" vertex="1" value="Örnek kayıt     /     26 Temmuz 03.15 UTC     •     CML_10116     •     38,72 mm/saat     •     76,02 puan     •     Yüksek" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=22;fontStyle=1;fontColor=#FFFFFF;connectable=0;">
+          <mxGeometry x="25" y="12" width="1350" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="limit" parent="foot" vertex="1" value="Yağmur ölçer karşılaştırması yağışa aittir. Sel sınıfları saha gözlemleriyle doğrulanmadı. Ekran dışında bildirim gönderilmez." style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontStyle=0;fontColor=#C9DFE8;connectable=0;">
+          <mxGeometry x="25" y="58" width="1360" height="35" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

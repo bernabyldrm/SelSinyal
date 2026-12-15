@@ -9,6 +9,7 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
+from src.flood_risk.accumulation import FIELDS, REFERENCE_MM, add_comparison
 from src.flood_risk.model import FACTOR_LABELS, method_spec
 from src.integration.pipeline import ROOT, RISK_COLUMNS, run_pipeline, risk_csv
 
@@ -24,6 +25,7 @@ SOURCE_LABELS = {
 }
 CORE_FILES = [
     "src/__init__.py", "src/flood_risk/__init__.py", "src/flood_risk/model.py",
+    "src/flood_risk/accumulation.py",
     "src/integration/__init__.py", "src/integration/pipeline.py", "src/integration/reporting.py",
 ]
 
@@ -38,7 +40,8 @@ def json_bytes(value: dict) -> bytes:
 
 def detailed_csv(records: list[dict]) -> str:
     stream = io.StringIO(newline="")
-    writer = csv.DictWriter(stream, fieldnames=DETAIL_COLUMNS, extrasaction="ignore")
+    fields = DETAIL_COLUMNS + (FIELDS if records and "sinif_v2" in records[0] else [])
+    writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
     writer.writeheader()
     writer.writerows(records)
     return stream.getvalue()
@@ -59,7 +62,7 @@ class Analysis:
         return stream.getvalue()
 
 
-def build_analysis(rain_bytes: bytes, land_bytes: bytes, source_kind: str) -> Analysis:
+def build_analysis(rain_bytes: bytes, land_bytes: bytes, source_kind: str, *, compare_hour: bool = False) -> Analysis:
     if source_kind not in SOURCE_LABELS:
         raise ValueError("Bilinmeyen veri kaynağı.")
     pilot = source_kind == "goteborg"
@@ -68,7 +71,7 @@ def build_analysis(rain_bytes: bytes, land_bytes: bytes, source_kind: str) -> An
     sources = {name: (ROOT / name).read_bytes() for name in CORE_FILES}
     times = sorted({row["zaman"] for row in records})
     metadata = {
-        "paket_semasi": "1.0",
+        "paket_semasi": "1.1",
         "olusturulma_utc": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
         "veri_turu": source_kind,
         "veri_aciklamasi": SOURCE_LABELS[source_kind],
@@ -94,11 +97,24 @@ def build_analysis(rain_bytes: bytes, land_bytes: bytes, source_kind: str) -> An
             "Eşikler ve ağırlıklar test amaçlıdır; doğrulanmış sel modeli değildir.",
             "Sıfır yağışta düşük sınıf, sel olmayacağı anlamına gelmez.",
             "Göreli yükseklik girdi tablosundaki noktalar değişince değişebilir.",
-            "Yağış süresi, önceki yağış, havza ve drenaj modellenmez.",
+            "Ana sınıf önceki yağışı kullanmaz. Havza ve drenaj modellenmez.",
             "Veri kontrolünün geçmesi fiziksel doğruluk veya saha doğrulaması değildir.",
         ],
     }
     references = {}
+    if pilot or compare_hour:
+        if compare_hour and any(int(t[14:16]) % 15 or t[17:19] != "00" for t in times):
+            raise ValueError("Deney için her UTC zamanı çeyrek saat başına denk gelmeli.")
+        add_comparison(records)
+        metadata["birikim_deneyi"] = {
+            "surum": "deney-v2", "aralik_dk": 15, "pencere_dk": 60,
+            "zaman": "Son 15 dakikalık aralığın başlangıcı. Sonuç aralığın sonunda kullanılabilir.",
+            "arazi_doygunluk_mm": REFERENCE_MM,
+            "eksik_gecmis": "Boş alan",
+            "uyari_uretir": False,
+            "formul": "yağış puanı + arazi bileşenleri toplamı × min(1, birikim / arazi_doygunluk_mm)",
+            "siniflar": dict(Counter(row["sinif_v2"] or "eksik" for row in records)),
+        }
     if pilot:
         for name in ("data/raw/openmrg/KAYNAK.md", "data/raw/terrain/KAYNAK.md"):
             references[name] = (ROOT / name).read_bytes()
@@ -109,12 +125,13 @@ def build_analysis(rain_bytes: bytes, land_bytes: bytes, source_kind: str) -> An
             "Yağmur ölçer karşılaştırması yalnızca yağış tahminini değerlendirir.",
         ])
     summary = metadata["ozet"]
+    extra_args = " --compare-hour --bundle tekrar.zip" if pilot or compare_hour else ""
     report = f"""# SelSinyal deneysel analiz paketi
 
 Bu paket tüm nokta ve zamanları içerir; panelde seçili noktayla sınırlı değildir.
 Veri: {SOURCE_LABELS[source_kind]}
 Sel sınıfları deneysel kurallarla hesaplandı. Gerçek alarm gönderilmedi.
-{"OpenMRG ve arazi kaynak kayıtları data/raw klasöründe yer alır." if pilot else ""}
+{"Kaynaklar data/raw klasöründe. Ayrıntılı CSV sonunda bir saatlik deney var. Eksik geçmişte deney alanları boş." if pilot else ""}
 
 {summary['nokta_sayisi']} nokta, {summary['zaman_sayisi']} zaman adımı ve {summary['kayit_sayisi']} kayıt.
 Zaman aralığı: {times[0]} – {times[-1]} (UTC).
@@ -135,7 +152,7 @@ ZIP'i boş bir klasöre çıkarın. O klasörde Python 3.13 ile aşağıdaki kom
 Ek paket ve internet gerekmez. Kaynak kodunu çalıştırmadan önce inceleyebilirsiniz.
 
 ```bash
-python3 -m src.integration.pipeline --rain girdiler/yagis.csv --land girdiler/arazi.csv --output yeniden_risk.csv
+python3 -m src.integration.pipeline --rain girdiler/yagis.csv --land girdiler/arazi.csv --output yeniden_risk.csv{extra_args}
 ```
 
 Üretilen yeniden_risk.csv dosyası risk_cikti.csv ile aynı olmalıdır.

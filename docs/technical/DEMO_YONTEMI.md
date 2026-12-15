@@ -34,6 +34,10 @@ Yükseklik puanı örnek tablonun kapsamına bağlıdır; tabloya nokta eklemek 
 
 Risk modelini geliştirmek için WMO'nun [Manual on Flood Forecasting and Warning](https://old.wmo.int/extranet/pages/prog/hwrp/publications/flood_forecasting_warning/WMO%201072_en.pdf) dokümanındaki havza ve yağış-akış yaklaşımı incelenebilir. Bu kaynak burada kullanılan sayısal eşikleri desteklemez. Göteborg için eşiklerin bağımsız olaylarla değerlendirilmesi gerekiyor.
 
+## Birikim deneyi
+
+Ana harita v1.1 ile çalışır. Göteborg panelindeki Puanın oluşumu sekmesi, dört çeyrek saatten hesaplanan ayrı deneyi de gösterir. [Karşılaştırma raporunda](SEL_RISKI_VE_SISTEM.md) formül, tam pencere koşulu, sınıf geçişleri ve sınırlılıklar bulunur. Bu deney dış bildirim üretmez.
+
 ## Test ve teslim kapsamı
 
 `python3 -m unittest discover -s tests -v` veri sözleşmesini, bozuk veri senaryolarını, zaman/nokta eşleştirmesini ve demo akışını sınar. Yazılım testlerinin geçmesi model doğruluğu anlamına gelmez. Yağış modülü yağmur ölçerlerle karşılaştırıldı. Sel sınıfları için saha doğrulaması yoktur.

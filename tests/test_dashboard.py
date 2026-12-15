@@ -16,6 +16,10 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(app.selectbox[0].value, "CML_10116")
         self.assertIn("CML_10116", app.error[0].value)
         self.assertEqual(len(app.dataframe[2].value), 192)
+        point_history = app.dataframe[2].value
+        peak = point_history.loc[point_history["zaman_utc"] == app.select_slider[0].value].iloc[0]
+        self.assertAlmostEqual(peak["birikim_60dk_mm"], 13.8525)
+        self.assertEqual(peak["sinif_v2"], "yüksek")
         app.select_slider[0].set_value("2015-07-26T03:30:00Z").run(timeout=30)
         self.assertFalse(app.exception)
         self.assertIn("CML_10010", app.error[0].value)
@@ -23,6 +27,19 @@ class DashboardTests(unittest.TestCase):
         app.select_slider[0].set_value("2015-07-25T00:00:00Z").run(timeout=30)
         self.assertFalse(app.exception)
         self.assertFalse(app.error)
+        self.assertTrue(any("Eksik geçmiş" in e.value for e in app.info))
+
+    def test_mismatch_never_displays_a_stale_map(self):
+        from unittest.mock import patch
+        from streamlit.testing.v1 import AppTest
+        from src.integration.pipeline import DataError
+
+        app = AppTest.from_file(str(ROOT / "app.py")).run(timeout=30)
+        with patch("src.integration.reporting.build_analysis", side_effect=DataError("Eksik zaman")):
+            app.select_slider[0].set_value("2015-07-26T03:45:00Z").run(timeout=30)
+        self.assertFalse(app.exception)
+        self.assertEqual(len(app.metric), 0)
+        self.assertEqual([e.value for e in app.error], ["Veri işlenemedi: Eksik zaman"])
 
     def test_openmrg_preview_is_rain_only(self):
         from streamlit.testing.v1 import AppTest
@@ -78,6 +95,7 @@ class DashboardTests(unittest.TestCase):
         analysis = build_analysis(single, land, "uploaded_unverified")
         with patch("src.integration.reporting.build_analysis", return_value=analysis):
             app = AppTest.from_file(str(ROOT / "app.py")).run(timeout=30)
+            self.assertFalse(app.exception)
             app.radio[0].set_value("Örnek simülasyon").run(timeout=30)
         self.assertFalse(app.exception)
         self.assertEqual(len(app.select_slider), 0)
