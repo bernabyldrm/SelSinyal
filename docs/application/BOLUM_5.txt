@@ -1,0 +1,12 @@
+SelSinyal, belediye ve afet koordinasyon ekiplerinin yoğun yağışı konum ve zaman bazında incelemesini sağlayan bir karar destek prototipidir. Operatör haritada bir zaman aralığı seçer. Dairenin boyutu yağış şiddetini, rengi deneysel risk sınıfını gösterir. Yüksek sınıfta konum, bağlantı kimliği, saat ve puan ekrana gelir. Operatör puanın bileşenlerini ve önceki ölçümleri inceleyebilir, sonuçları CSV veya analiz paketi olarak indirebilir.
+
+Göteborg pilotunda 25–26 Temmuz 2015 tarihli açık OpenMRG verilerini kullandık. Python ile ticari mikrodalga hatlarındaki sinyal zayıflamasından ITU-R P.838-3 ilişkisini kullanarak yağış şiddeti tahmin ettik. On bağlantı için 15 dakikalık ortalamaları hesapladık. Yağmur ölçerlerle karşılaştırmada ortalama mutlak hata yaklaşık 0,32 mm/saat oldu. Bu ölçüm yalnızca yağış tahminini değerlendirir.
+
+Bağlantı kimliği ve orta nokta koordinatlarıyla EU-DEM, SoilGrids ve Sentinel-2 tabanlı arazi bilgilerini eşleştirdik. Tekrarlanan kayıt, eksik zaman dilimi veya koordinat uyuşmazlığında pilot hesabı durur. Yağış şiddeti, eğim, göreli yükseklik, toprak ve arazi örtüsünü puanlayarak 1.920 nokta-zaman kaydını düşük, orta veya yüksek sınıfa ayırdık. Streamlit ve Folium panelinde son bir saatlik yağışın arazi katkısını nasıl değiştirdiğini ayrı bir deneyle gösterdik. Bu deney uyarıları yönetmez.
+
+Yağış hat boyunca tahmin edilirken arazi tek noktayı temsil eder. Sekiz noktada toprak bilgisi komşu piksellerden alındı. Eşikler gösterim amaçlıdır. Taşkın gözlemi bulunmadığı için sel doğruluğu ve yanlış alarm oranı ölçülmedi. Prototip dışarıya bildirim göndermez. Gerçek kullanım öncesinde kurum uzmanlarının saha verileriyle doğrulama yapması ve uyarı kararını denetlemesi gerekir.
+
+Pilot, abone kimliği veya iletişim içeriği kullanmaz. Türkiye’ye uyarlama için operatör izniyle kişisel veri içermeyen hat ölçümleri, yerel yağmur ölçerler, drenaj ve olay kayıtları gerekir. Ölçek büyüdüğünde bağlantıları havza bazında gruplamayı ve her havzada modeli ayrı sınamayı planlıyoruz.
+
+Kod, teknik rapor ve mimari şema
+https://github.com/bernabyldrm/SelSinyal

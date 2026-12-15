@@ -6,7 +6,7 @@
 
 20 Aralık’ta ekipten bir kişi temiz kurulumla paneli açabilmeli, Göteborg’daki bir noktayı CSV’den haritaya kadar izleyebilmeli ve aynı çıktıyı yeniden üretebilmeli.
 
-**15 Aralık durumu** · 1. adım yerelde tamamlandı. 44 test geçti. Son iki girdiyle 1.920 sonuç üretildi. Sırada 2. adım var. İlk duyarlılık ölçümleri [teknik raporda](technical/SEL_RISKI_VE_SISTEM.md).
+**15 Aralık güncellemesi** · İlk sürüm PR #8’de. 20 Aralık için [yerel teslim adayı ve kapanış listesi](TESLIM_20_ARALIK.md) hazır. 52 test geçti. Altı adımın yerel çıktıları tamamlandı. Yeni dalın GitHub’a yüklenmesi, ekip incelemesi ve ortak kod dondurma kararı bekleniyor.
 
 ## Karşılaştırma
 
@@ -20,7 +20,7 @@
 | Son ZIP ve GitHub main · `adaf7b9` · 30 dosya | Yağış kodu ve testleri değişti. Son CSV, doğrulama grafiği, yağış raporu ve kesinti notu eklendi. | 30 dosya Git sürümüyle birebir eşleşti. Ana girdimiz son CSV. Kaba sürümü karşılaştırma için koru. |
 | GitHub `feat/terrain-data` · `67025aa` | 5 ve 10 noktalı tablolar, [kaynak bilgisi](../data/raw/terrain/KAYNAK.md), güncel şema ve testler mevcut. | Main’e henüz girmemiş beş dosyayı yerelde kullandık. Boş şablon bekleme işi kapandı. |
 | GitHub `docs/research-docs` · `4804add` | Başvuru taslağında entegrasyon durumu açık. Araştırma ve KVKK notları var. | Berna’ya doğrulanan teknik çıktıları iletmek üzere hazırla. Süleyman’ın yağış metriğini sel başarısı olarak kullanma. |
-| Yerel `codex/sel-riski-entegrasyon` | Yerel kod, testler ve deneysel puan modeli ana dalın dışında. | Ekip deposunda erişilebilirliği ayrıca kontrol et. Kök klasör güncel çalışma alanı, içteki `SelSinyal-main/` eski kopya. |
+| Yerel `codex/sel-riski-entegrasyon` | İlk teslim PR #8 ile paylaşıldı. Yeni çalışma dalı `codex/sel-riski-v2`. | Ekip deposunda erişilebilirliği ayrıca kontrol et. Kök klasör güncel çalışma alanı, içteki `SelSinyal-main/` eski kopya. |
 
 ## Uygulama sırası ve bitiş ölçütleri
 
@@ -33,7 +33,9 @@
 | 5 · Teknik ekler | 19 Aralık | `outputs/screenshots/`, `docs/architecture/selsinyal.drawio` ve `.png` | Harita, nokta gerekçesi ve uyarı ekranı veri sürümüyle etiketli. Şemada koordinatların arazi tablosundan geldiği ve çıktının nasıl üretildiği görülüyor. |
 | 6 · Başvuru ve kod dondurma | 20 Aralık | Teknik raporun son hâli, bölüm 5 taslağı, sürüm kaydı | Karakter sınırını ölç. Ekip taslağıyla karşılaştır. Bir ekip üyesi aynı komutlarla aynı CSV’yi üretip paneli açmalı. |
 
-## İkinci adımda yanıtlayacağımız sorular
+## İkinci adımda incelediğimiz sorular
+
+[Karşılaştırma sonuçları](technical/SEL_RISKI_VE_SISTEM.md) v1.1’in gösterimde tutulma nedenini ve birikim deneyini açıklar.
 
 1. **Çok düşük yağışta ne oluyor?** Mevcut yöntemde 1 mm/saat altındaki 64 kayıt orta sınıfta. `CML_10064` için 0,01 mm/saat bile 35,30 puan veriyor. Yağış sıfırdan pozitif değere geçtiğinde arazi puanının tamamı devreye giriyor. Sabit arazide yağışın etkisini ve aynı yağışta arazi farkını ayrı test et.
 2. **Hangi arazi bilgisi ayrım sağlıyor?** 10 konumun hepsi kentsel. Sekiz konumda toprak için komşu piksel kullanıldı. Yükseklik puanı tablo sınırlarına bağlı. Beş ve on noktalı çalışmada ortak kayıtları ve toprak varsayımının etkisini karşılaştır.

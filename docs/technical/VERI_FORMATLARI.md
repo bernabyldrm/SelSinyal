@@ -4,7 +4,7 @@ Bu belge, modüller arası entegrasyonun bozulmaması için **dondurulmuş** CSV
 ## 1. Pilot Bölge Kararı
 - **Temel Kural:** Açık mikrodalga yağış verisi (örn. OpenMRG / İsveç veya Hollanda veri seti) hangi coğrafi bölgeye aitse, arazi tablosu da **aynı bölgeden** çıkarılır.
 - **Gerekçe:** Yağış verisinin bir ülkeden, arazi/eğim verisinin başka bir ülkeden alınması test sonuçlarını coğrafi olarak tutarsız kılar.
-- **Türkiye / Turkcell Bağlantısı:** Başvuru formunda *"Yöntem açık veriyle doğrulandı; Türkiye'ye uyarlama ve Turkcell şebeke verisi entegrasyonu yol haritasında"* şeklinde konumlandırılır.
+- **Türkiye / Turkcell Bağlantısı:** Başvuru formunda *"Yağış tahmini açık ölçer verisiyle karşılaştırıldı. Sel sınıfları deneyseldir. Türkiye’ye uyarlama ve Turkcell şebeke verisi entegrasyonu planlanıyor."* şeklinde konumlandırılır.
 
 ## 2. Genel CSV ve Koordinat Standartları
 Tüm CSV dosyaları aşağıdaki teknik kurallara uymalıdır:
@@ -79,12 +79,15 @@ Teslim tarihleri için bkz. [PROJE_PLANI_VE_KURALLAR.md](../PROJE_PLANI_VE_KURAL
 ## 5. Mimari Veri Akışı
 ```mermaid
 flowchart LR
-    A["Açık Mikrodalga Verisi<br/>(OpenMRG / Hollanda)"] --> B["src/rainfall"]
+    A["Açık Mikrodalga Verisi<br/>(OpenMRG / Göteborg)"] --> B["src/rainfall"]
     B --> C["yagis_cikti_son.csv<br/>(data/processed)"]
-    D["Coğrafi Veriler<br/>(DEM, SoilGrids, WorldCover)"] --> E["arazi_tablosu_son.csv<br/>(data/processed)"]
+    D["Coğrafi Veriler<br/>(EU-DEM, SoilGrids, Sentinel-2)"] --> E["arazi_tablosu_son.csv<br/>(data/processed)"]
     C --> F["src/flood_risk & src/integration"]
     E --> F
     F --> G["risk_cikti_son.csv<br/>(düşük / orta / yüksek)"]
+    E -->|Orta nokta koordinatı| H
     G --> H["src/dashboard<br/>(Streamlit + Folium Harita)"]
+    F --> J["Birikim deneyi v2 · ayrı karşılaştırma"]
+    J --> K["Puan ayrıntısı ve ZIP"]
     H --> I["Uyarı Demosu<br/>(Risk = yüksek -> Konum + Uyarı Metni)"]
 ```

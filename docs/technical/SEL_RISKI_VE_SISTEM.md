@@ -1,6 +1,6 @@
 # Göteborg sel riski ve sistem entegrasyonu
 
-**15 Aralık 2026 · Eren Köse · İlk entegrasyon raporu**
+**15 Aralık 2026 · Eren Köse · 20 Aralık teslimi için teknik rapor**
 
 Göteborg’da 10 mikrodalga bağlantısının 48 saatlik yağış tahminlerini arazi özellikleriyle eşleştirdik. Sistemin aynı girdilerle aynı sonuçları ürettiğini sınadık. Kullanılan ağırlıklar ve sınıf eşikleri gösterim amaçlıdır. Gözlenmiş taşkın etiketleri bulunmadığından sel tahmin doğruluğunu veya yanlış alarm oranını bilmiyoruz.
 
@@ -66,3 +66,59 @@ python -m streamlit run app.py
 ```
 
 ZIP içindeki Python çekirdeğini ayrı klasörde ek paketler kapalıyken çalıştırdık. Elde edilen CSV yerel risk çıktısıyla bayt düzeyinde aynıydı. Paket kaynak CSV’lerden başlar. Ham sinyalden yağış üretimi ikinci kişinin modülündedir.
+
+## 20 Aralık sürüm adayı ve yöntem kararı
+
+Harita, örnek uyarı ve dört sütunlu ekip teslimi aynı v1.1 sonuçlarını kullanıyor. Bir saatlik karşılaştırma, v2 adıyla ayrı bir deneydir. Bu adlandırma Süleyman’ın yağış v2 sürümünden bağımsızdır. Başlangıçtaki 30 satırı her iki yöntemden de çıkardığımızda 1.890 kaydı karşılaştırabiliyoruz.
+
+### Dayanak ve sınırlar
+
+- [Andersson ve arkadaşları, 2022](https://essd.copernicus.org/articles/14/5411/2022/) Göteborg’daki bağlantı, radar ve ölçer verilerinin yağış hesabında nasıl kullanılabildiğini açıklıyor. Pilot, bu arşivin iki günlük alt kümesini kullanıyor.
+- [ITU-R P.838-3](https://www.itu.int/rec/R-REC-P.838-3-200503-I/en) yağış şiddeti ile özgül sinyal zayıflaması arasındaki bağıntıyı veriyor. Sinyal ekibi katsayıları yağış hesabında kullanıyor.
+- [NWS, Flash Flood Guidance](https://www.weather.gov/lmrfc/obsfcst_flashfloodguidance) farklı sürelerde yağış birikimini, toprak nemini ve akım koşullarını birlikte ele alıyor. Buradan hareketle kısa ve uzun süreli etkileri ayrı inceledik. Bizde güncel nem, dere akımı ve havza sınırı yok. Bu kaynaklar 35 ve 65 puanlarını ya da deneydeki 12,5 mm seçimini doğrulamıyor.
+
+### Son bir saat nasıl hesaplanıyor?
+
+Her hattın CSV zamanı bir aralığın **başlangıcıdır**. Örneğin 26 Temmuz 03.15 etiketli değer 03.15–03.30 UTC aralığını kapsar. Deney bu aralığın bitişinde değerlendirilebilir. Gelecekteki bir aralık kullanılmaz. 02.30, 02.45, 03.00 ve 03.15 etiketli şiddetler 0,29, 12,59, 3,81 ve 38,72 mm/saat ise CML_10116 toplamı (0,29 + 12,59 + 3,81 + 38,72) × 0,25 saat = **13,8525 mm** olur.
+
+[Deney kodu](../../src/flood_risk/accumulation.py) her bağlantı için dört ardışık çeyrek saati ayrı tutar. Zaman atlamasında pencere sıfırlanır. Geçmiş eksikken birikim, çarpan, puan ve sınıf boş kalır. Pilotun kendisinde eksik zaman satırı daha erken, girdi denetiminde reddedilir. Kaynakta önceden sıfırla doldurulmuş bir değeri CSV’den tek başına ayırmak mümkün değildir.
+
+Yağış puanı ve arazi bileşenleri [v1.1 tablosundaki](DEMO_YONTEMI.md) gibidir. Deneyin tek değişikliği, arazi puanını aniden devreye sokan sıfır kuralını sürekli bir çarpanla değiştirmektir.
+
+- A, son dört aralığın toplam yağışı (mm). T, dört arazi bileşeninin toplamı.
+- Deney puanı = yağış puanı + T × min(1, A / 12,5 mm).
+- 12,5 mm, v1.1 yağış ölçeğinin üst ucu olan 50 mm/saatin 15 dakikadaki karşılığıdır. Mevcut ölçeği sabit tutarak kuralın etkisini incelemek için seçildi. Bölgeye ait taşkın eşiği olarak kullanılmaz.
+- Aynı şiddet hem doğrudan hem birikim içinde yer alır. Bu iki katkı bağımsız değildir. Son saatten eski yağış, toprağın gerçek doygunluğu ve drenaj kapasitesi hesaba katılmaz.
+
+### Aynı 1.890 kayıtla karşılaştırma
+
+| Harita v1.1 ↓ / Deney v2 → | Düşük | Orta | Yüksek | Toplam |
+|---|---:|---:|---:|---:|
+| Düşük | 1.724 | 0 | 0 | 1.724 |
+| Orta | 154 | 9 | 0 | 163 |
+| Yüksek | 0 | 1 | 2 | 3 |
+| Toplam | 1.878 | 10 | 2 | 1.890 |
+
+155 sınıf değişiminin tümü aşağı yönlü. Özellikle 26 Temmuz 03.30’da CML_10010, 9,68 mm birikimle 69,72’den 62,11’e iniyor. Kısa süreli yoğun yağışların etkisini fazla bastırma ihtimali var. Bu nedenle v2 yalnızca inceleme ekranında ve ayrıntılı veride tutuldu.
+
+| Durum | v1.1 | v2 | Yorum |
+|---|---|---|---|
+| 25 Temmuz 16.15 · CML_10064 · 0,01 mm/saat | 35,30 · orta | 0,02 · düşük | 0,0025 mm birikimde arazi katkısı çok küçük. |
+| 26 Temmuz 03.15 · CML_10116 · 38,72 mm/saat | 76,02 · yüksek | 76,02 · yüksek | Tam arazi katkısı. |
+| 26 Temmuz 04.15 · CML_10010 · 0 mm/saat | 0 · düşük | 23,08 · düşük | Son saatteki 8,555 mm puanda hâlâ görülür. |
+
+1 mm/saat altındaki 64 orta kaydın 39’u CML_10064, 14’ü CML_10050, 11’i CML_10227’de. Deneyde bu 64 kayıt da düşük sınıfa geçiyor. Bu kayıtlara yanlış alarm etiketi veremeyiz. Aynı şekilde son aralığı sıfır, birikimi pozitif 276 kayıt geçmişi incelemenin yararını gösterir.
+
+### Arazi belirsizliği ve karar ölçütü
+
+Yalnız komşu toprak pikseli kullanılan sekiz noktanın türünü değiştirip diğer girdileri sabit tuttuk. Hepsini tın varsaymak v1.1’de 54 kaydın, kumlu tın varsaymak 79 kaydın sınıfını değiştirdi. Bunlar uç senaryolardır. Gerçek toprak sınıfları için bağımsız ölçüm gerekir. [Sınır ve duyarlılık testleri](../../tests/test_accumulation.py) hesabı tekrarlar.
+
+Yeni yönteme geçiş için farklı yağış olaylarını kapsayan, konumu ve saati bilinen taşkın ve taşkınsız gözlemler gerekir. Katsayıları seçtiğimiz olayları doğrulama kümesinden ayrı tutmalıyız. İki yöntemde kaçırılan olay sayısını, yanlış alarmı ve olay zamanına göre gecikmeyi aynı örneklerde karşılaştırıp kurum uzmanıyla değerlendireceğiz.
+
+### Kullanım, veri sınırları ve tekrar üretim
+
+[Çalışan panelden görüntüler](../../outputs/screenshots/README.md) · [Sistem şeması](../architecture/README.md) · [Teslim özeti](../TESLIM_20_ARALIK.md)
+
+Pilotun girdileri yereldir. Harita altlığı ve kütüphane kaynakları dış ağ isteği oluşturabilir. Analiz ZIP’i yüklenen özgün dosyaları da taşır. Kişisel veya kurum içi veriyle paylaşılmamalıdır. Panelin yayına açılması, yetkilendirme, saklama ve ağ erişim politikalarının ayrıca tasarlanmasını gerektirir. Prototip ekran dışına bildirim göndermez.
+
+Analiz paketinin 1.1 şemasında risk_ayrintilari.csv sonuna Göteborg için dört alan eklenir. Bunlar birikim_60dk_mm, arazi_carpani_v2, puan_v2 ve sinif_v2 alanlarıdır. Ayrıntı dosyası puanı sınıflandırma öncesi hassasiyette saklar. Yüklenen rastgele CSV’ler için otomatik olarak 15 dakika varsayılmaz. Yeniden üretim komutu ZIP’in README dosyasındadır.

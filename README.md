@@ -6,6 +6,12 @@ SelSinyal, hücresel baz istasyonları arasındaki mikrodalga sinyal zayıflamas
 
 ---
 
+## 20 Aralık için hazırlanan sürüm
+
+[Teslim özeti](docs/TESLIM_20_ARALIK.md) · [Ekran görüntüleri](outputs/screenshots/README.md) · [Sistem şeması](docs/architecture/README.md) · [Başvuru bölümü 5](docs/application/BOLUM_5.txt)
+
+Harita, uyarı ve standart CSV aynı v1.1 sonuçlarını kullanır. Göteborg görünümünde **Puanın oluşumu** sekmesi son bir saatlik birikimi ayrı bir deney olarak gösterir. Deney alanları analiz ZIP’inde bulunur. İlk üç aralıkta yeterli geçmiş yoktur. Sol üstten veri kaynağı değiştirilebilir.
+
 ## Yerel prototipi çalıştırma
 
 Depo kökünde Python 3.13 ile kurulum ve test
