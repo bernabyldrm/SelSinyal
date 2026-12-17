@@ -1,0 +1,12 @@
+SelSinyal, baz istasyonları arasındaki ticari mikrodalga bağlantılarının (CML) yağışta uğradığı sinyal zayıflamasını yerel arazi verileriyle birleştirerek nokta bazlı sel riski üreten bir karar destek prototipidir. Ek saha sensörü kurmadan, mevcut telekom altyapısını yazılımla fırsatçı bir yağış gözlem ağına dönüştürür.
+
+Sistem dört aşamada çalışır: (1) Gönderilen ve alınan sinyal seviyelerinden toplam zayıflama hesaplanır; geçersiz okumalar ve uzun kopmalar maskelenir. (2) Gelecekteki ölçümlerden bilgi sızdırmayan geriye dönük (nedensel) pencerelerle kuru/yağmurlu ayrımı ve dinamik kuru referans çıkarılır; 28–38 GHz için kalibre edilmiş ıslak anten düzeltmesi uygulanır. (3) Özgül zayıflama, ITU-R P.838-3 güç yasasıyla 15 dakikalık yağış şiddetine (mm/saat, UTC) çevrilir. (4) Yağış çıktısı; EU-DEM (yükseklik, eğim), SoilGrids (toprak) ve Sentinel-2 (arazi örtüsü) katmanlarıyla eşleştirilerek deneysel düşük, orta veya yüksek risk sınıflarına ayrılır ve panelde ekrandan örnek uyarı olarak sunulur.
+
+Sağladığı değer, belediye, AKOM ve su idarelerinin yeni donanım ve bakım maliyeti olmadan istasyonlar arası kör noktalardaki yerel sağanakları ve yüksek eğimli/geçirimsiz alanlardaki riski tek ekranda izleyebilmesidir. Sistem MGM, AFAD ve DSİ'nin yerini almayı değil, onlara tamamlayıcı bir yerel risk katmanı eklemeyi hedefler.
+
+SelSinyal'in üç özgün farkı:
+1. Sıfır Ek Saha Sensörü ve Sıfır Kişisel Veri: Yalnızca şebeke düzeyi sinyal zayıflaması işlenir; abone kimliği, konum veya iletişim içeriği kullanılmaz.
+2. Gerçek Zamanlıya Uyumlu Nedensel Kalibrasyon: Çevrimdışı merkezli pencere yerine yalnızca geçmiş veriye bakan nedensel filtreleme ve kısa hatlardaki aşırı tahmini azaltan ıslak anten kalibrasyonu uygulanmıştır.
+3. Şeffaf Yağış–Arazi Birleşimi: Yağış tahmini yalnızca ilçe düzeyi uyarı olarak bırakılmaz; yerel eğim, toprak ve arazi örtüsüyle birleştirilip açıklanabilir puan bileşenleriyle sunulur.
+
+Mevcut sürüm açık veriyle çalışan bir gösterim prototipidir; Türkiye uyarlaması, Turkcell şebeke verisi entegrasyonu, canlı bildirim ve ileri yağış/kesinti tahmini yol haritasındadır.

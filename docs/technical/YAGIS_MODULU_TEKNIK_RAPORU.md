@@ -35,7 +35,7 @@
 
 Başvuru ve teknik doğrulama için seçilen **birincil doğrulama metriği**: 10 Göteborg belediye yağmur ölçeriyle 15 dakikalık yağış şiddeti karşılaştırmasında elde edilen **Ortalama Mutlak Hata (`MAE = 0.32 mm/saat`)** ve destekleyici **Pearson korelasyonu** (istasyon ortalaması `r = 0.83`, 1.920 ölçüm birleşik `r = 0.88`).
 
-| Sürüm / Mod | `WA_max / tau` | `std / exc` | 48s Ort. `r` | 48s Ort. `MAE` (mm/s) | 48s Ort. `RMSE` (mm/s) | 48s Toplam Oran (CML/Ölçer) | 7g Genelleme `r` / `MAE` |
+| Sürüm / Mod | `WA_max / tau` | `std / exc` | 48s Ort. `r` | 48s Ort. `MAE` (mm/saat) | 48s Ort. `RMSE` (mm/saat) | 48s Toplam Oran (CML/Ölçer) | 7g Genelleme `r` / `MAE` (mm/saat) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **v1 Kaba (Merkezli)** | `1.5 / 2.0 dB` | `0.45 / 1.2 dB` | `0.872` | `0.686` | `1.857` | `2.24x` (`0.98–3.88`) | `0.868` / `0.446` |
 | **v2 Kalibreli (Çevrimdışı Merkezli)** | `3.2 / 3.0 dB` | `0.50 / 1.5 dB` | `0.863` | `0.264` | `0.831` | `0.95x` (`0.51–1.64`) | `0.863` / `0.204` |
@@ -48,7 +48,7 @@ Başvuru ve teknik doğrulama için seçilen **birincil doğrulama metriği**: 1
 
 ### 3.2. İstasyon Bazlı Doğrulama Tablosu (v2 Son — 48 Saat)
 
-| İstasyon | Bölge (Ölçer) | Uzunluk (km) | Frekans (GHz) | CML Toplam (mm) | Ölçer Toplam (mm) | Oran | `r` | `MAE` (mm/s) | `RMSE` (mm/s) |
+| İstasyon | Bölge (Ölçer) | Uzunluk (km) | Frekans (GHz) | CML Toplam (mm) | Ölçer Toplam (mm) | Oran | `r` | `MAE` (mm/saat) | `RMSE` (mm/saat) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `CML_10064` | Järnbrottsmotet (`Jarn`) | 3.90 | 28.2 | 9.3 | 16.9 | 0.55x | 0.60 | 0.27 | 0.81 |
 | `CML_10099` | Torpagatan (`Torp`) | 0.42 | 38.6 | 30.1 | 29.9 | 1.01x | 0.93 | 0.44 | 1.48 |
